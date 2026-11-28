@@ -364,3 +364,53 @@ def claim_item(item_id, admin_id=None):
     finally:
         # Close the database connection.
         connection.close()
+
+# Retrieves counts and recently added items for the guest summary page.
+def get_public_summary():
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Count currently active items.
+            cursor.execute("""
+                SELECT COUNT(*) AS total
+                FROM active_items
+            """)
+            active_count = cursor.fetchone()["total"]
+
+            # Count archived items.
+            cursor.execute("""
+                SELECT COUNT(*) AS total
+                FROM archive_items
+            """)
+            archived_count = cursor.fetchone()["total"]
+
+            # Retrieve items added within the last seven days.
+            cursor.execute("""
+                SELECT
+                    h.item_id,
+                    COALESCE(a.item_name, ar.item_name) AS item_name,
+                    h.action_at
+                FROM item_history h
+                LEFT JOIN active_items a
+                    ON h.item_id = a.item_id
+                LEFT JOIN archive_items ar
+                    ON h.item_id = ar.item_id
+                WHERE h.action_type = 'Added'
+                    AND h.action_at >= NOW() - INTERVAL 7 DAY
+                    AND (a.item_id IS NOT NULL OR ar.item_id IS NOT NULL)
+                ORDER BY h.action_at DESC
+                LIMIT 10
+            """)
+            recent_items = cursor.fetchall()
+
+        return {
+            "active_count": active_count,
+            "archived_count": archived_count,
+            "recent_items": recent_items
+        }
+
+    finally:
+        connection.close()
