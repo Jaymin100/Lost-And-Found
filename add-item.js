@@ -1,4 +1,4 @@
-// Owner: Jacob
+// Owner: Jacob and Mason
 // #/admin/add — photo picker, label, description, type dropdown, Save
 
 //export function renderAddItem(container) {
