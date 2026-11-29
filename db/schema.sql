@@ -1,61 +1,35 @@
+CREATE DATABASE IF NOT EXISTS lost_and_found;
 USE lost_and_found;
 
--- Creating the table of admins
+-- If you created the old tables (item_name/location/status version), drop them once:
+--   DROP TABLE IF EXISTS item_history, active_items, archive_items;
+
 CREATE TABLE IF NOT EXISTS admins (
-	admin_id INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Creating the table of active items
 CREATE TABLE IF NOT EXISTS active_items (
-	item_id INT AUTO_INCREMENT PRIMARY KEY,
-    item_name VARCHAR(100) NOT NULL,
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    label VARCHAR(100) NOT NULL,
     description TEXT,
-    category VARCHAR(50) NOT NULL,
-    location VARCHAR(100) NOT NULL,
-    date_found DATE NOT NULL,
-    status ENUM('Lost', 'Found', 'Claimed') NOT NULL DEFAULT 'Found',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    type VARCHAR(50) NOT NULL,
+    photo MEDIUMBLOB NULL,
+    photo_mime VARCHAR(50) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_active_created (created_at)
 );
 
--- Create the table of archived items
 CREATE TABLE IF NOT EXISTS archive_items (
     item_id INT PRIMARY KEY,
-    item_name VARCHAR(100) NOT NULL,
+    label VARCHAR(100) NOT NULL,
     description TEXT,
-    category VARCHAR(50) NOT NULL,
-    location VARCHAR(100) NOT NULL,
-    date_found DATE NOT NULL,
-    status ENUM('Lost', 'Found', 'Claimed') NOT NULL DEFAULT 'Found',
+    type VARCHAR(50) NOT NULL,
+    photo MEDIUMBLOB NULL,
+    photo_mime VARCHAR(50) NULL,
     created_at TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP NOT NULL,
-    archived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    archived_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_archive_archived (archived_at)
 );
-
--- Table for paper trail of items
-CREATE TABLE IF NOT EXISTS item_history (
-    history_id INT AUTO_INCREMENT PRIMARY KEY,
-    item_id INT NOT NULL,
-    admin_id INT NULL,
-    action_type ENUM(
-        'Added',
-        'Updated',
-        'Claimed',
-        'Removed',
-        'Archived'
-    ) NOT NULL,
-    changed_field VARCHAR(100),
-    old_value TEXT,
-    new_value TEXT,
-    details TEXT,
-    action_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_item_history_admin
-        FOREIGN KEY (admin_id)
-        REFERENCES admins(admin_id)
-        ON DELETE SET NULL
-);
-

@@ -16,7 +16,7 @@ updates, with no details.
 
 ## First-time local setup
 
-1. Install Python 3.16, MySQL 8.0, and Git.
+1. Install Python 3.13, MySQL 8.0, and Git.
 2. Clone the repo, create a virtual environment, activate it, and install dependencies:
    ```
    python -m venv .venv
@@ -24,13 +24,14 @@ updates, with no details.
    pip install -r requirements.txt
    ```
 3. Copy `.env.example` to `.env` and fill in your local MySQL password and a random `SECRET_KEY`.
+   Optional: `ARCHIVE_AFTER_DAYS` (default 90) sets when active items auto-archive.
 4. Create the tables:
    ```
    mysql -u root -p < db/schema.sql
    ```
 5. Create the admin logins:
    ```
-   python db/seed_admins.py
+   python -m db.seed_admins
    ```
 6. Start the app:
    ```
@@ -76,6 +77,8 @@ Everyone commits straight to `main`.
   Touching someone else's files? Say so in Discord first.
 - Pull again right before you push. Fix conflicts locally, run the app, then push.
 - Schema or API changes: update the team context doc and post in Discord in the same hour.
+
+Exact JSON shapes and a frontend guide are in `docs/API.md`.
 
 See the full Team Context Doc for the API contract, database schema, security rules, and the
 manual test checklist.
